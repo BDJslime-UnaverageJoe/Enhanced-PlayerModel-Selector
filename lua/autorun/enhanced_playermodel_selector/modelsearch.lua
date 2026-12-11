@@ -1,5 +1,8 @@
 // Taken from Addon Finder: In-Game Addon Locator by Stoneman https://steamcommunity.com/sharedfiles/filedetails/?id=2915483255
 AddCSLuaFile()
+
+local ModelCache = ModelCache or {}
+
 // It seems like we have to do it for each fucking category for fuck sake
 function SearchAddonsFrom(target)
     target = string.lower(target)
