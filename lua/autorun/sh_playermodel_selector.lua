@@ -37,8 +37,6 @@ for cvar, def in pairs( ESP_convars ) do
 end
 flag = nil
 
-hook.Remove( "Think", "garbage_day_ChooseHandsModel" ) -- Remove the hook, so we can actually change hands. Fix for https://steamcommunity.com/sharedfiles/filedetails/?id=3226024708
-
 function EPS_CheckValidAddon(result)
 	if SERVER and result.installed then
 		print("installed already")
@@ -61,4 +59,3 @@ function EPS_CheckValidAddon(result)
 	end
 	return result
 end
-
