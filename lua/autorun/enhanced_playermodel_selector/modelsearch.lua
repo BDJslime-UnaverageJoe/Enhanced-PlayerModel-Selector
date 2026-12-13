@@ -69,6 +69,11 @@ hook.Add("InitPostEntity", "EPS_ModelCache_Init", function()
     BeginSearching()
 end)
 
+concommand.Add("cl_playermodel_rebuildcache", function()
+    ModelCache = {}
+    BeginSearching()
+end)
+
 hook.Add("WSHL.AddonMounted", "EPS_ModelCache_Update", function( wsid, addon, files)
     AddRecursive(addon, "models/", "model", wsid)
 end)
