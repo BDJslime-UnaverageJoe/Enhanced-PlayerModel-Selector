@@ -79,6 +79,11 @@ local function RRRotateAroundPoint(pos, ang, point, offset_ang)
     return mat:GetTranslation(), mat:GetAngles()
 end
 
+local function GetTranslation(text)
+    if !GetConVar("cl_playermodel_selector_translate_bodygroup"):GetBool() then return false end
+    return (language.GetPhrase(string.lower(text)) != string.lower(text) and language.GetPhrase(string.lower(text)) or false)
+end
+
 CreateClientConVar( "cl_playermodel_selector_force", "1", true, true )
 CreateClientConVar( "cl_playermodel_selector_translate_bodygroup", "1", true, true )
 CreateClientConVar( "cl_playermodel_selector_hide_defaults", "0", true, true )
@@ -465,9 +470,6 @@ function Menu.Setup()
         Current.bodygroups = "0"
         Current.skin = 0
         Current.flex = "0"
-        Current.hand = ""
-        Current.handgroups = "0"
-        Current.handskin = 0
         Current.modelid = FindModelID(name)
         Menu.UpdateFromConvars()
     end
@@ -559,9 +561,6 @@ function Menu.Setup()
             Current.bodygroups = "0"
             Current.skin = 0
             Current.flex = "0"
-            Current.hand = ""
-            Current.handgroups = "0"
-            Current.handskin = 0
             Current.modelid = FindModelID(newPnl.playermodel)
             Menu.UpdateFromConvars()
         end
@@ -1960,7 +1959,7 @@ function Menu.Setup()
 
             if true or handsTabActive  then ModelPreview.EntityHands:SetBodygroup( pnl.typenum, math.floor( val ) ) end
 
-            local str = string.Explode( " ", Current.handbodygroups or "" )
+            local str = string.Explode( " ", Current.handgroups or "" )
             if ( #str < pnl.typenum + 1 ) then for i = 1, pnl.typenum + 1 do str[ i ] = str[ i ] or 0 end end
             str[ pnl.typenum + 1 ] = math.floor( val )
             Current.handgroups = table.concat( str, " " )
@@ -2015,7 +2014,7 @@ function Menu.Setup()
             bgroup.type = "bgroup"
             bgroup.typenum = k
             bgroup:SetMax( ModelPreview.Entity:GetBodygroupCount( k ) - 1 )
-            bgroup:SetValue( groups[ k + 1 ] or 0 )
+            bgroup:SetValue( tonumber( groups[ k + 1 ] ) or 0 )
             -- bgroup.OnValueChanged = Menu.UpdateBodyGroups
 
             bdControlspanel:AddItem( bgroup )
@@ -2023,7 +2022,7 @@ function Menu.Setup()
             local tgroup
             local submdls = ModelPreview.Entity:GetBodyGroups()[k + 1].submodels
             if istable(submdls) then
-                local mdl = submdls[tonumber(groups[ k + 1 ] or 0)] or "idk"
+                local mdl = submdls[tonumber( groups[ k + 1 ] or 0 )] or "idk"
                 tgroup = vgui.Create( "DLabel" )
                 tgroup:Dock( TOP )
                 tgroup:SetDark( true )
@@ -2054,7 +2053,7 @@ function Menu.Setup()
                 Menu.UpdateBodyGroups(something1, val)
             end
 
-            ModelPreview.Entity:SetBodygroup( k, groups[ k + 1 ] or 0 )
+            ModelPreview.Entity:SetBodygroup( k, tonumber( groups[ k + 1 ] ) or 0 )
 
             bgTab.Tab:SetVisible( true )
         end
@@ -2095,7 +2094,7 @@ function Menu.Setup()
                 bgroup.type = "h__bgroup"
                 bgroup.typenum = k
                 bgroup:SetMax( ModelPreview.EntityHands:GetBodygroupCount( k ) - 1 )
-                bgroup:SetValue( groups[ k + 1 ] or 0 )
+                bgroup:SetValue( tonumber( groups[ k + 1 ] ) or 0 )
                 bgroup.OnValueChanged = Menu.UpdateBodyGroups
 
                 h__bdControlspanel:AddItem( bgroup )
@@ -2103,7 +2102,7 @@ function Menu.Setup()
                 local tgroup
                 local submdls = ModelPreview.EntityHands:GetBodyGroups()[k + 1].submodels
                 if istable(submdls) then
-                    local mdl = submdls[tonumber(groups[ k + 1 ] or 0)] or "idk"
+                    local mdl = submdls[tonumber( groups[ k + 1 ] or 0 )] or "idk"
                     tgroup = vgui.Create( "DLabel" )
                     tgroup:Dock( TOP )
                     tgroup:DockMargin(10, -15, 0, 0)
@@ -2125,7 +2124,8 @@ function Menu.Setup()
 
                     Menu.UpdateBodyGroups(something1, val)
                 end
-                ModelPreview.EntityHands:SetBodygroup( k, groups[ k + 1 ] or 0 )
+
+                ModelPreview.EntityHands:SetBodygroup( k, tonumber( groups[ k + 1 ] ) or 0 )
 
                 h__bgTab.Tab:SetVisible( true )
             end
@@ -2375,10 +2375,6 @@ hook.Add( "PostGamemodeLoaded", "lf_playermodel_desktop_hook", function()
                     RunConsoleCommand( "playermodel_selector" )
                 end
             } )
-            if GAMEMODE_NAME == "cinema_modded" then
-                concommand.Remove("cinema_playermodel_selector")
-                concommand.Add("cinema_playermodel_selector", Menu.Toggle)
-            end
         end
 end )
 
